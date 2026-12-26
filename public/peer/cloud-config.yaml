@@ -1,0 +1,62 @@
+#cloud-config
+# UNHOSTED's Freenet peer and gateway. Paste all of this into "Cloud config" when creating the server.
+package_update: true
+packages: [docker.io, docker-compose-v2, curl]
+write_files:
+  - path: /opt/unhosted/start.sh
+    permissions: "0755"
+    content: |
+      #!/bin/sh
+      # fdev is Freenet's own command line tool. The publisher comes from the site, so a push updates it.
+      set -u
+      A=$(uname -m)
+      while :; do
+        if ! curl -fsSL "https://github.com/freenet/freenet-core/releases/latest/download/fdev-$A-unknown-linux-musl.tar.gz" -o /tmp/f.tgz || ! tar xzf /tmp/f.tgz -C /usr/local/bin fdev; then
+          [ -x /usr/local/bin/fdev ] || { sleep 15; continue; }
+        fi
+        chmod +x /usr/local/bin/fdev
+        curl -fsSL "$SITE/peer/publisher.mjs" -o /tmp/p.mjs && mv /tmp/p.mjs /data/publisher.mjs
+        [ -s /data/publisher.mjs ] && node /data/publisher.mjs
+        sleep 5
+      done
+  - path: /opt/unhosted/Caddyfile
+    content: |
+      {$HOSTS} {
+        encode gzip
+        reverse_proxy 127.0.0.1:8080
+      }
+  - path: /opt/unhosted/compose.yaml
+    content: |
+      services:
+        node:
+          image: ghcr.io/freenet/freenet-core:latest
+          network_mode: host
+          command: ["--allowed-host", "${GATE}", "--allowed-host", "${FALLBACK}"]
+          volumes: ["node:/data"]
+          restart: unless-stopped
+          stop_grace_period: 45s
+        publisher:
+          image: node:22-bookworm
+          network_mode: host
+          init: true
+          environment:
+            SITE: "${SITE}"
+            XDG_CONFIG_HOME: /data/config
+          volumes: ["publisher:/data", "/opt/unhosted/start.sh:/start.sh:ro"]
+          entrypoint: ["sh", "/start.sh"]
+          restart: unless-stopped
+        caddy:
+          image: caddy:2
+          network_mode: host
+          environment:
+            HOSTS: "${GATE}, ${FALLBACK}"
+          volumes: ["caddy:/data", "/opt/unhosted/Caddyfile:/etc/caddy/Caddyfile:ro"]
+          restart: unless-stopped
+      volumes: { node: {}, publisher: {}, caddy: {} }
+runcmd:
+  - |
+    cd /opt/unhosted
+    IP=$(curl -4 -fsS https://api.ipify.org || hostname -I | cut -d' ' -f1)
+    printf 'SITE=%s\nGATE=%s\nFALLBACK=%s.sslip.io\n' "__SITE__" "__GATE__" "$(echo "$IP" | tr . -)" > .env
+    systemctl enable --now docker
+    docker compose up -d

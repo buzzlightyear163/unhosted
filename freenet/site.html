@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" data-unhosted="site"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UNHOSTED · This site has no server</title>
+<style>/*CSS*/
+header .w{display:flex;align-items:center;justify-content:space-between;height:72px;font-weight:600;letter-spacing:-.02em;font-size:18px}
+.stage .w{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;min-height:min(720px,86vh);padding-block:16px 40px}
+#ring{justify-self:center;width:min(100%,580px);aspect-ratio:1;display:grid;place-items:center;text-align:center}
+#ring p{margin:0;max-width:11em;color:var(--soft)}#ring b{display:block;font-weight:500;font-size:24px;letter-spacing:-.03em;color:var(--ink)}
+h1{font-size:clamp(46px,7vw,96px)}h2{font-size:clamp(30px,3.6vw,48px)}
+.lead{color:var(--soft);font-size:18px;max-width:31em;margin:26px 0 30px}
+section.b{border-top:1px solid var(--line);padding-block:56px}
+ul{list-style:none;margin:28px 0 0;padding:0}li a{display:grid;grid-template-columns:9em minmax(0,1fr) auto;gap:16px;align-items:center;min-height:56px;border-top:1px solid var(--line);text-decoration:none}
+li a:hover b{color:var(--hot)}li b{font-weight:600}li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim);font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}.two p{color:var(--soft);margin:0 0 14px;font-size:17px}
+@media(max-width:800px){.stage .w,.two{grid-template-columns:minmax(0,1fr)}.stage .w{min-height:0}#ring{width:min(100%,420px)}li a{grid-template-columns:7em minmax(0,1fr)}li a span:last-child{display:none}}
+</style></head><body>
+<header><div class="w"><span>UNHOSTED</span><a class="btn" id="d1" target="_blank" rel="noopener">Launch a coin</a></div></header>
+<main><div class="stage"><canvas id="cv" aria-hidden="true"></canvas><div class="w"><div>
+<h1>This site has no server.</h1>
+<p class="lead">You are reading it from Freenet. It is held by people’s own computers, the same way every coin launched on UNHOSTED gets its site.</p>
+<a class="btn" id="d2" target="_blank" rel="noopener">Open the launchpad</a></div>
+<div id="ring"><p><b id="n"></b><span id="ns"></span></p></div></div></div>
+<section class="b"><div class="w"><h2>Every launch, on Freenet</h2><ul id="list"></ul></div></section>
+<section class="b"><div class="w two"><h2>Freenet 1.0 shipped on Christmas Day. UNHOSTED is a launchpad built on it.</h2><div>
+<p>Launching a coin needs a wallet and live data, and Freenet pages can’t load either from outside. So the launch itself happens on the normal web address. Everything that has to last is published here.</p>
+<p>A site here stays up for as long as at least one peer keeps it. Our own peer keeps every one of them, and anyone who runs Freenet can keep a copy too. Freenet is still experimental.</p>
+<p><a href="https://freenet.org/quickstart/" target="_blank" rel="noopener">Run a Freenet peer</a></p></div></div></section></main>
+<footer class="foot"><div class="w">Snapshot from <span class="m" id="at"></span>. Built on Freenet and Raydium LaunchLab. Not affiliated with or endorsed by Freenet Project Inc. Not financial advice.</div></footer>
+<script>/*RING*/
+{const D=/*DATA*/null||{at:Date.now(),door:"/",coins:[]},$=i=>document.getElementById(i);
+$('d1').href=$('d2').href=D.door;$('at').textContent=new Date(D.at).toUTCString().slice(5,22)+' UTC';
+const n=D.coins.length;$('n').textContent=n?n+(n===1?' coin site':' coin sites'):'The first one is open';$('ns').textContent=n?'published on Freenet':'Launch a coin and its site lands here';
+if(!n){const li=document.createElement('li');li.textContent='No launches yet.';li.style.color='var(--dim)';$('list').append(li)}
+for(const c of D.coins){const li=document.createElement('li'),a=document.createElement('a'),b=document.createElement('b'),s=document.createElement('span'),k=document.createElement('span');a.href='/v1/contract/web/'+c.k+'/';a.target='_blank';b.textContent='$'+c.s;s.textContent=c.n;k.textContent=c.k.slice(0,10)+'…'+c.k.slice(-4);k.className='m';a.append(b,s,k);li.append(a);$('list').append(li)}
+const r=RingLib.createRing($('cv'),$('ring'));r.launch();setInterval(()=>document.hidden||r.launch(),10000)}
+</script></body></html>
