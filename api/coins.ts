@@ -1,6 +1,6 @@
 import { WATCH } from "../shared/curve";
 import { BLOCKED, FEATURES } from "../shared/brand";
-import { HttpError, handle, launchApi, ownPlatformId, rpcBatch } from "./_lib/solana";
+import { HttpError, SITE_URL, handle, launchApi, ownPlatformId, rpcBatch } from "./_lib/solana";
 import { cached, listJson } from "./_lib/store";
 import { type CoinRow, loadCoins } from "./_lib/coins";
 
@@ -68,6 +68,7 @@ export default handle(async (req, res) => {
   return {
     at: Date.now(),
     blocked: BLOCKED,
+    door: SITE_URL, // the address the Freenet pages link back to
     coins,
     stats: {
       launched: coins.length,

@@ -25,6 +25,7 @@ mkdirSync(join(DATA, "sites"), { recursive: true });
 const reg = existsSync(REG) ? JSON.parse(readFileSync(REG, "utf8")) : { v: 1, site: null, coins: {} };
 reg.peers = null; // read fresh from the node after every start
 let blocked = new Set();
+let door = SITE; // the site can move to another domain without touching the server
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const save = () => {
@@ -109,7 +110,7 @@ function coinPage(c, img) {
     MINT: esc(c.mint),
     LINKS: a(c.website, "Website") + a(c.twitter, "X") + a(c.telegram, "Telegram"),
     DATE: new Date(c.createdAt || Date.now()).toUTCString().slice(5, 22) + " UTC",
-    DOOR: esc(SITE),
+    DOOR: esc(door),
   };
   return coinTpl.replace(/\{\{([A-Z]+)\}\}/g, (m, k) => (k in v ? v[k] : m));
 }
@@ -162,12 +163,12 @@ async function ownSite(coins) {
     .filter((c) => reg.coins[c.mint])
     .slice(0, 200)
     .map((c) => ({ s: c.symbol, n: c.name, m: c.mint, k: reg.coins[c.mint].key, t: reg.coins[c.mint].publishedAt }));
-  const h = digest(siteTpl, list);
+  const h = digest(siteTpl, door, list);
   if (!siteTpl || busy.has("site") || reg.site?.hash === h || Date.now() - siteAt < 300_000) return;
   busy.add("site");
   siteAt = Date.now();
   try {
-    const data = JSON.stringify({ at: Date.now(), door: SITE, coins: list }).replace(/</g, "\\u003c");
+    const data = JSON.stringify({ at: Date.now(), door, coins: list }).replace(/</g, "\\u003c");
     const dir = write("site", { "index.html": siteTpl.replace("/*DATA*/null", () => data) });
     const key = await publish("unhosted", dir, !!reg.site);
     reg.site = { key, hash: h, publishedAt: reg.site?.publishedAt || Date.now(), checkedAt: Date.now() };
@@ -286,6 +287,7 @@ every(120_000, check);
 every(6_000, async function poll() {
   const b = JSON.parse(await get("/api/coins"));
   blocked = new Set(b.blocked || []);
+  door = link(b.door) || SITE;
   const coins = (b.coins || []).filter((c) => B58.test(c.mint) && c.symbol && c.name && !blocked.has(c.mint));
   // oldest first, three at a time
   const todo = [...coins].reverse();
