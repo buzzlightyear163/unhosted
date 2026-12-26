@@ -169,7 +169,7 @@ function News() {
               </p>
             </li>
             <li>
-              <time className="mono">26 Dec 2026</time>
+              <time className="mono">Now</time>
               <p>
                 <b>UNHOSTED opens on top of it.</b> Launch a coin and its site is published to that network, with an address of its own.
               </p>
