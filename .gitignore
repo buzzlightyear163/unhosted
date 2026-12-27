@@ -6,3 +6,4 @@ dist
 qa/
 *.log
 __pycache__
+brand/x/
