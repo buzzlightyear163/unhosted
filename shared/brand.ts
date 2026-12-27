@@ -7,7 +7,7 @@ export const BRAND = {
   tagline: "Every launch gets a site nobody can take down.",
   description:
     "Freenet 1.0 shipped on Christmas Day. UNHOSTED is a Solana launchpad built on it: every coin gets its own site on Freenet, held by peers instead of a server.",
-  domain: "useunhosted.fun", // without https://. SITE_URL in Vercel overrides it
+  domain: "useunhosted.xyz", // without https://. SITE_URL in Vercel overrides it
   x: "useunhosted", // X handle without @. X_URL in Vercel overrides the link
   ca: "", // ← THE ONE PLACE FOR THE CA. Paste $UNHOSTED's address here. It shows only once it exists on chain
 };

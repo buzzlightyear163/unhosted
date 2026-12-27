@@ -57,6 +57,6 @@ runcmd:
   - |
     cd /opt/unhosted
     IP=$(curl -4 -fsS https://api.ipify.org || hostname -I | cut -d' ' -f1)
-    printf 'SITE=%s\nGATE=%s\nFALLBACK=%s.sslip.io\n' "https://useunhosted.fun" "gate.useunhosted.fun" "$(echo "$IP" | tr . -)" > .env
+    printf 'SITE=%s\nGATE=%s\nFALLBACK=%s.sslip.io\n' "https://useunhosted.xyz" "gate.useunhosted.xyz" "$(echo "$IP" | tr . -)" > .env
     systemctl enable --now docker
     docker compose up -d
