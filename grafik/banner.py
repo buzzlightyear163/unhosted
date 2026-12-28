@@ -1,7 +1,7 @@
 import sys; sys.path.insert(0,'.')
 from lib import *
 import random; random.seed(4)
-w=int(sys.argv[1]); smp=int(sys.argv[2]); S=reset(0,smp,w,w//3)
+w=int(sys.argv[1]); smp=int(sys.argv[2]); S=reset(0,smp,w,w*2//5)
 world('#ffffff',.012)
 fl=mat('fl','#14100d',.22); case=mat('case','#2b2520',.4,.5); unit=mat('unit','#3b342e',.4,.6); un2=mat('un2','#2c2621',.35,.6); hole=mat('hole','#040303',.8); steel=mat('st','#8d857c',.3,.9); led=mat('led','#3a302a',.4); cab=mat('cab','#ff4a08',.35,0,.4)
 glow=mat('g','#ff5a12',.5,0,0,'#ff4a08',3.2)
@@ -36,4 +36,4 @@ gap=W+.03
 for i in range(0,6): rack(i*gap,i==1)
 area((-3,-8,6.5),4,900,'#ffe9dc',(3.2,0,1.6)); area((7,-7,5),4,350,'#ffd9c2',(5,0,1.5)); area((2,-1.2,7),3,160,'#ffffff',(3,0,2))
 c=cam((-1.9,-15.5,2.0),(.35,0,1.72),50); c.shift_x=0
-render('/home/claude/gfx/banner-raw.png')
+render('/home/claude/gfx/banner52-raw.png')
