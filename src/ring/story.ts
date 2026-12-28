@@ -123,8 +123,12 @@ export function createStory(cv: HTMLCanvasElement, fonts: { sans: string; mono: 
     if (!W) return;
     x.clearRect(0, 0, W, H);
     const wide = W > 980;
-    const s = wide ? Math.min(H * 0.92, W * 0.5) : Math.min(W * 0.98, H * 0.56); // the square everything sits in
-    const cx = wide ? W - s / 2 - Math.max(24, (W - 1360) / 2 + 30) : W / 2,
+    // On a wide screen the picture gets what is left beside the text column (.story-t > div in unhosted.css), never more.
+    const edge = (W - Math.min(W, 1360)) / 2 + cl(W * 0.04, 18, 56),
+      from = edge + Math.min(Math.min(W, 1360) * 0.4, 540) + 24,
+      to = W - Math.max(20, edge - 140);
+    const s = wide ? Math.min(H * 0.92, to - from) : Math.min(W * 0.98, H * 0.56); // the square everything sits in
+    const cx = wide ? (from + to) / 2 : W / 2,
       cy = wide ? H / 2 + 20 : H - s / 2 - 12,
       R = s * 0.43,
       u = s / 1000;

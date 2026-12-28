@@ -98,12 +98,15 @@ export function createRack(el: HTMLElement, opts: { still?: boolean; ready?: () 
     gl.setSize(W, H);
     const wide = W > 980;
     // the U takes the right of a wide screen and the lower part of a tall one
-    const need = wide ? Math.min(H * 0.84, W * 0.44) : Math.min(W * 0.72, H * 0.32);
+    const edge = (W - Math.min(W, 1360)) / 2 + Math.max(18, Math.min(56, W * 0.04)),
+      from = edge + Math.max(46, Math.min(W * 0.074, H * 0.132, 128)) * 5.5 + 20, // where the headline ends
+      to = W - Math.max(16, edge - 160);
+    const need = wide ? Math.min(H * 0.84, (to - from) * 0.88) : Math.min(W * 0.72, H * 0.32);
     const dist = base.distanceTo(look);
     const world = 4.5; // what `need` pixels should cover
     cam.fov = (2 * Math.atan(((world / need) * H) / 2 / dist) * 180) / Math.PI;
     cam.aspect = W / H;
-    cam.setViewOffset(W, H, wide ? -W * 0.235 : 0, wide ? -H * 0.02 : -H * 0.335, W, H);
+    cam.setViewOffset(W, H, wide ? W / 2 - (from + to) / 2 : 0, wide ? -H * 0.02 : -H * 0.335, W, H);
     cam.updateProjectionMatrix();
     if (still) frame(performance.now());
   };
