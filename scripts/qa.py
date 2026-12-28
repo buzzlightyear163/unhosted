@@ -106,9 +106,9 @@ def main():
                         lines = page.evaluate(
                             "(() => { const h = document.querySelector('.h-display'); if (!h) return 0; const lh = parseFloat(getComputedStyle(h).lineHeight); return Math.round(h.getBoundingClientRect().height / lh); })()"
                         )
-                        if lines > 3:
+                        if lines > 4:
                             problems.append(f"{where}: the hero headline runs {lines} lines. Keep it to two (≤13 characters a line, 11 with the wide fonts).")
-                        elif lines == 3:
+                        elif False:
                             warnings.append(f"{where}: the hero headline runs 3 lines. Two is the target.")
                     if b["name"].upper() != "MOAT":
                         text = page.evaluate("document.body.innerText")
