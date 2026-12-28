@@ -3,7 +3,7 @@ import { checkLaunchAgainstCurveRule } from "@raydium-io/raydium-sdk-v2";
 import BN from "bn.js";
 import { ENFORCE, OUR_CURVE, curveProblems } from "../shared/curve";
 import { BRAND } from "../shared/brand";
-import { activePlatform, connection, getConfigInfo, handle } from "./_lib/solana";
+import { PUBLIC_RPC, activePlatform, connection, getConfigInfo, handle } from "./_lib/solana";
 import { loadCoins } from "./_lib/coins";
 import { runScan } from "./_lib/scan";
 import { loadHolders } from "./_lib/holders";
@@ -136,5 +136,5 @@ export default handle(async (req) => {
       results.push({ label: k.label, buildError: String(e?.message || e) });
     }
   }
-  return { platform, config, curve: { ...OUR_CURVE, raw: c }, curveProblems: curveProblems(), ruleCheck, results };
+  return { rpc: PUBLIC_RPC ? "public" : "own key", platform, config, curve: { ...OUR_CURVE, raw: c }, curveProblems: curveProblems(), ruleCheck, results };
 });
