@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useWallet } from "@solana/wallet-adapter-react";
+import { Keypair } from "@solana/web3.js";
+import bs58 from "bs58";
 import { Panel, Pill } from "../components/Bits";
 import { Address, Doors } from "../components/Freenet";
 import { NewsLink } from "./Home";
@@ -86,6 +88,7 @@ export default function Launch() {
   const [stage, setStage] = useState<Stage>("idle");
   const [err, setErr] = useState<string | null>(null);
   const [launched, setLaunched] = useState<{ mint: string } | null>(null);
+  const own = useOwnMint(publicKey?.toBase58());
   const [drag, setDrag] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -116,7 +119,7 @@ export default function Launch() {
     setImage(await readImage(f));
   }
 
-  const ready = !!name.trim() && /^[A-Z0-9]{1,10}$/.test(sym) && ticker.state !== "taken" && !!image && !devTooBig;
+  const ready = !!name.trim() && /^[A-Z0-9]{1,10}$/.test(sym) && ticker.state !== "taken" && !!image && !devTooBig && (!own.on || !!own.key);
   const busy = stage !== "idle" && stage !== "done";
 
   async function launch() {
@@ -133,8 +136,10 @@ export default function Launch() {
         symbol: sym,
         uri: up.uri,
         devBuySol: devSol,
+        ...(own.key ? { mint: own.key.publicKey.toBase58() } : {}),
       });
-      await sendTx(built.tx, (s) => setStage(s));
+      await sendTx(built.tx, (s) => setStage(s), own.key ?? undefined);
+      own.clear();
       setStage("register");
       await postJSON("/api/register", { mint: built.mint }).catch(() => toast(`Launched. ${BRAND.name} will list it in a moment.`));
       setLaunched({ mint: built.mint });
@@ -332,6 +337,7 @@ export default function Launch() {
 
           <aside className="launch-r">
             {CUSTOM && <BundleMini />}
+            {own.on && stage !== "done" && <OwnMint own={own} />}
             <Panel title="Launch summary" className="summary">
               <dl className="sum">
                 <div>
@@ -419,6 +425,52 @@ export default function Launch() {
         </div>
       </div>
     </main>
+  );
+}
+
+// /launch?own (for the owner, in Swedish): launch with a CA made in advance.
+// The coin address's key is read and used in this browser only. The server gets the public address and nothing else.
+function useOwnMint(wallet?: string) {
+  const on = new URLSearchParams(window.location.search).has("own");
+  const [key, setKey] = useState<Keypair | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const read = (raw: string) => {
+    setError(null);
+    setKey(null);
+    const t = raw.trim();
+    if (!t) return;
+    try {
+      const k = Keypair.fromSecretKey(t.startsWith("[") ? Uint8Array.from(JSON.parse(t)) : bs58.decode(t));
+      if (k.publicKey.toBase58() === wallet) return setError("Det här är plånbokens nyckel. Ta bort den och använd coinens nyckel.");
+      setKey(k);
+    } catch {
+      setError("Det gick inte att läsa nyckeln. Den ska vara coinens privata nyckel, inte CA:n.");
+    }
+  };
+  return { on, key, error, read, clear: () => setKey(null) };
+}
+
+function OwnMint({ own }: { own: ReturnType<typeof useOwnMint> }) {
+  const address = own.key?.publicKey.toBase58();
+  return (
+    <Panel title="Egen CA">
+      <p className="hint">Klistra in den privata nyckeln till CA:n. Den stannar i din webbläsare och skickas aldrig till sajten. Använd aldrig en plånboks nyckel här.</p>
+      <input
+        className="input mono"
+        type="password"
+        autoComplete="off"
+        spellCheck={false}
+        aria-label="CA:ns privata nyckel"
+        onChange={(e) => own.read(e.target.value)}
+      />
+      {own.error && <p className="err">{own.error}</p>}
+      {address && (
+        <p className="hint own-ca">
+          Coinen får CA: <b className="mono">{address}</b>
+          {BRAND.ca && (address === BRAND.ca ? " ✓ samma som på sajten" : " – inte samma som $" + BRAND.ticker + " på sajten")}
+        </p>
+      )}
+    </Panel>
   );
 }
 

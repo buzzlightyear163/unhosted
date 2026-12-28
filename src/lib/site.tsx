@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ConnectionProvider as CP, WalletProvider as WP, useWallet } from "@solana/wallet-adapter-react";
-import { VersionedTransaction } from "@solana/web3.js";
+import { VersionedTransaction, type Signer } from "@solana/web3.js";
 import { getJSON, postJSON, type SiteConfig } from "./api";
 
 const FALLBACK_SOL = 0;
@@ -116,9 +116,10 @@ function WalletModal({ onClose }: { onClose: () => void }) {
 export function useSendTx() {
   const { signTransaction, sendTransaction, publicKey } = useWallet();
   return useCallback(
-    async (b64: string, onStage?: (s: "sign" | "send" | "confirm") => void) => {
+    async (b64: string, onStage?: (s: "sign" | "send" | "confirm") => void, extra?: Signer) => {
       if (!publicKey) throw new Error("Connect a wallet first.");
       const tx = VersionedTransaction.deserialize(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
+      if (extra) tx.sign([extra]);
       onStage?.("sign");
       let sig: string;
       if (signTransaction) {

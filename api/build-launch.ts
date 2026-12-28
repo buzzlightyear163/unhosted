@@ -27,6 +27,8 @@ export function validateLaunch(b: Record<string, any>) {
 }
 
 export async function buildLaunch(b: Record<string, any>, opts: { mint?: Keypair; skipTicker?: boolean } = {}) {
+  // b.mint: the public address of a CA made in advance. Its key never comes here: the browser signs with it (/launch?own).
+  const ownMint = !opts.mint && b.mint ? pk(b.mint, "mint") : null;
   const owner = pk(b.owner, "owner");
   const v = validateLaunch(b);
   if (!opts.skipTicker && FEATURES.oneTicker) {
@@ -37,7 +39,12 @@ export async function buildLaunch(b: Record<string, any>, opts: { mint?: Keypair
   const [platform, configInfo, raydium] = await Promise.all([activePlatform(), getConfigInfo(), raydiumFor(owner)]);
   if (process.env.PLATFORM_ADMIN && !platform.own) throw new HttpError(503, `${BRAND.name}'s platform is not set up yet. Try again shortly.`);
 
-  const mint = opts.mint ?? Keypair.generate();
+  if (ownMint) {
+    if (ownMint.equals(owner)) throw new HttpError(400, "That is your wallet, not a coin address.");
+    if (await conn.getAccountInfo(ownMint)) throw new HttpError(409, "That address is already in use on chain.");
+  }
+  const signer = ownMint ? null : (opts.mint ?? Keypair.generate());
+  const mint = { publicKey: ownMint ?? signer!.publicKey };
   const { publicKey: poolId } = getPdaLaunchpadPoolId(LAUNCHPAD_PROGRAM, mint.publicKey, NATIVE_MINT);
   const c = OUR_CURVE.raw;
 
@@ -56,7 +63,7 @@ export async function buildLaunch(b: Record<string, any>, opts: { mint?: Keypair
     slippage: new BN(300), // 3% on the dev buy
     buyAmount: new BN(Math.floor(v.devBuySol * 1e9)),
     createOnly: v.devBuySol <= 0,
-    extraSigners: [mint],
+    extraSigners: signer ? [signer] : [],
     supply: new BN(c.supply),
     totalSellA: new BN(c.totalSellA),
     totalFundRaisingB: new BN(c.totalFundRaisingB),
@@ -74,7 +81,7 @@ export async function buildLaunch(b: Record<string, any>, opts: { mint?: Keypair
   const [luts, { blockhash, lastValidBlockHeight }] = await Promise.all([getMainLookupTableCache(conn), conn.getLatestBlockhash("confirmed")]);
   const msg = new TransactionMessage({ payerKey: owner, recentBlockhash: blockhash, instructions }).compileToV0Message(Object.values(luts));
   const tx = new VersionedTransaction(msg);
-  tx.sign([mint]);
+  if (signer) tx.sign([signer]);
   const size = tx.serialize().length;
   if (size > 1232) throw new Error(`Launch transaction is too large (${size} bytes). Set the dev buy to 0 and try again.`);
 

@@ -128,3 +128,4 @@ body::after { display: none; }
   .cmp-t > div { grid-template-columns: 1fr; gap: 6px; } .news li { grid-template-columns: 1fr; gap: 4px; }
   .newsline span { display: none; } .hdr-r { gap: 6px; } .hdr .icon-btn[href] { display: none; } .sitepv { grid-template-columns: 1fr; }
 }
+.own-ca { overflow-wrap: anywhere; }

@@ -113,16 +113,17 @@ export default handle(async (req) => {
     migrateFeeSol: Number(cfg.migrateFee.toString()) / 1e9,
     tradeFeeRate: Number(cfg.tradeFeeRate.toString()) / 1e6,
   };
-  const cases = [
+  const cases: { label: string; devBuySol: number; mint?: string }[] = [
     { label: `${BRAND.name} curve, no dev buy`, devBuySol: 0 },
     { label: `${BRAND.name} curve, 1 SOL dev buy`, devBuySol: 1 },
+    ...(BRAND.ca ? [{ label: `$${BRAND.ticker} on its own address`, devBuySol: 1, mint: BRAND.ca }] : []),
   ];
   const results = [];
   for (const k of cases) {
     try {
       const out = await buildLaunch(
         { owner, name: "Selftest", symbol: "TEST", uri: "https://example.com/meta.json", ...k },
-        { mint: Keypair.generate(), skipTicker: true },
+        k.mint ? { skipTicker: true } : { mint: Keypair.generate(), skipTicker: true },
       );
       const sim = await conn.simulateTransaction(out.tx, { sigVerify: false, replaceRecentBlockhash: true, commitment: "processed" });
       results.push({
